@@ -1,69 +1,91 @@
-# Valorant Match Prediction
+# Valorant Match Outcome Analysis
 
-This project uses machine learning to predict the winner of professional Valorant matches using player and team statistics.
+An applied machine learning project exploring how professional esports match outcomes relate to historical player and team performance statistics.
 
-## What This Project Does
+## Project overview
 
-- Connects to a SQLite database containing Valorant match data
-- Cleans and processes team statistics using pandas
-- Uses Logistic Regression to predict match winners
-- Visualizes feature importance using matplotlib
-
-## Technologies Used
-
-- Python
-- SQLite
-- pandas
-- scikit-learn
-- matplotlib
+This project uses Python, SQL, and logistic regression to investigate which performance measures are associated with winning professional Valorant matches. It provides an end-to-end introductory classification workflow, from relational data exploration to feature engineering, model evaluation, and visualization.
 
 ## Dataset
 
-The dataset contains professional Valorant match data from around 2021–2022, including:
+The included [SQLite database](data/valorant.sqlite) contains historical professional Valorant match data from approximately 2021–2022, including match outcomes, maps, team round statistics, and player scoreboard statistics.
 
-- Match results
-- Team statistics
-- Player statistics
-- ACS
-- ADR
-- Kills and deaths
+Key variables include:
 
-## Model Accuracy
+- Kills, deaths, and assists
+- Average Combat Score (ACS)
+- Average Damage per Round (ADR)
+- Round wins by economy category and pistol rounds
+- Match map and winning team
 
-Final Logistic Regression model accuracy:
+## Methodology
 
-76.7%
+1. Explore the SQLite database schema and inspect match and scoreboard tables.
+2. Load data into Pandas DataFrames using SQL queries.
+3. Aggregate player-level statistics by game and team.
+4. Handle missing values and encode categorical map features where applicable.
+5. Train logistic regression classifiers using scikit-learn.
+6. Evaluate classification accuracy using an 80/20 train-test split with a fixed random seed.
+7. Examine model coefficients and visualize feature associations.
 
-# Most Important Features
+## Feature analysis
 
-The model found these statistics had the biggest impact on predicting wins:
+![Logistic regression feature coefficient visualization](graphs/feature_importance_graph.png)
 
-- Kills
-- Deaths
-- ADR
-- ACS
+The exploratory models examine the relationship between performance statistics such as kills, deaths, ADR, and ACS and match outcomes. Coefficient magnitudes are sensitive to feature scales and correlations, so this visualization should not be interpreted as a definitive ranking of causal importance.
 
-# Files
+## Model evaluation and limitations
 
-- EData.py: Explored SQL tables and inspect files
-- PreGModel.py: Inital prediction model using post game statistics
-- feature_importance.py: Analyzed the importance of features
-- visualize.py: Created a graph to view importance
+An earlier experimental run reported **76.7% held-out accuracy**. This is a historical, preliminary result and should not be treated as validated pre-match forecasting performance.
 
-# Future Improvements
+- Several model inputs describe statistics recorded during or after the match. They can help explain completed match outcomes, but would not be available before a match begins.
+- The team-feature ordering needs to be explicitly aligned with the match outcome labels before the reported accuracy can be relied upon.
+- A random train-test split does not establish performance on future tournaments or unseen teams.
 
-- Use updated Valorant datasets and current VCT teams
-- Add map-specific predictions
-- Compare Logistic Regression with Random Forest models
-- Create live match prediction tools
+The current project is therefore best understood as an exploratory **match outcome classification** study, rather than a production-ready prediction system. The source code is retained for reproducibility and further improvement.
 
-# What I Practiced
+## Technologies
 
-- Working with SQL databases in Python
-- Cleaning and processing real-world datasets
-- Using pandas for data analysis
-- Building machine learning workflows
-- Training Logistic Regression models
-- Visualizing data using matplotlib
-- Debugging missing values and data leakage
-- Analyzing feature importance in machine learning models
+Python · SQLite · SQL · Pandas · Scikit-learn · Matplotlib · Git
+
+## Getting started
+
+```bash
+git clone https://github.com/OwenB64/Valorant-ML-Analysis.git
+cd Valorant-ML-Analysis
+python -m pip install pandas scikit-learn matplotlib
+```
+
+Run the scripts from the repository root:
+
+```bash
+python EData.py
+python PostGModel.py
+python feature_importance.py
+python visualize.py
+```
+
+## Repository guide
+
+| File | Purpose |
+| --- | --- |
+| [EData.py](EData.py) | Database exploration and initial feature preparation |
+| [PreGModel.py](PreGModel.py) | Early model experiment using aggregated post-match statistics |
+| [PostGModel.py](PostGModel.py) | Logistic regression using map and round-level features |
+| [feature_importance.py](feature_importance.py) | Team aggregation, model fitting, and coefficient analysis |
+| [visualize.py](visualize.py) | Feature visualization |
+| [data/](data/) | Historical SQLite dataset |
+| [graphs/](graphs/) | Model visualizations |
+
+## Future improvements
+
+- Align team features and outcome labels by game and team identifiers.
+- Build genuinely pre-match features using only prior matches and rolling historical statistics.
+- Use chronological validation and compare against a simple baseline.
+- Evaluate additional metrics, including precision, recall, ROC-AUC, and calibration.
+- Compare logistic regression with tree-based models and explore map-specific performance.
+- Expand the dataset to include more recent professional matches.
+
+## Learning objectives
+
+This project demonstrates practical experience with relational databases, data preparation, applied machine learning, model evaluation, data visualization, and recognizing limitations such as data leakage.
